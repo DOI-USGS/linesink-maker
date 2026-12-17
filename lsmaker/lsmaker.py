@@ -713,7 +713,7 @@ class LinesinkData:
         """
         # read in the user-specified configuration
         with open(infile) as src:
-            cfg = yaml.load(src, Loader=yaml.Loader)
+            cfg = yaml.safe_load(src)
         
         cfg['filename'] = os.path.split(os.path.abspath(infile))[0]
         return cfg
@@ -742,7 +742,7 @@ class LinesinkData:
         defaults_file = os.path.join(os.path.split(__file__)[0], 
                                      'default_settings.yml')
         with open(defaults_file) as src:
-            defaults = yaml.load(src, Loader=yaml.Loader)
+            defaults = yaml.safe_load(src)
         
         self._lsmaker_config_file_path = Path(cfg['filename'])
         
