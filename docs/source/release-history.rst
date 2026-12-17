@@ -2,6 +2,10 @@
 Release History
 ===============
 
+Unreleased
+--------------------------
+* security fix: read configuration files with ``yaml.safe_load`` instead of ``yaml.Loader``, so that a YAML file can no longer execute arbitrary Python code when loaded (CWE-502).
+
 Version 0.2 (2024-02-20)
 --------------------------
 * add option to :ref:`specify multiple nearfield areas <Specifying one or more nearfields>`
