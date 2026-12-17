@@ -2,9 +2,13 @@
 Release History
 ===============
 
-Unreleased
+Version 0.2.1 (2026-12-17)
 --------------------------
 * security fix: read configuration files with ``yaml.safe_load`` instead of ``yaml.Loader``, so that a YAML file can no longer execute arbitrary Python code when loaded (CWE-502).
+* publish releases to PyPI with Trusted Publishing instead of a long-lived API token (CWE-522); releases are now created from the ``master`` branch by the ``release.yaml`` GitHub Actions workflow.
+* remove unused flopy and modflow-export installs from the ``gis.yml`` development environment (CWE-494).
+* harden the GitHub Actions workflows: least-privilege permissions, actions pinned to commit SHAs, and weekly Dependabot updates (CWE-1104).
+* move package metadata from ``setup.py`` to ``pyproject.toml``, and declare the package's dependencies (previously ``install_requires`` was empty). Python >=3.10 is now required.
 
 Version 0.2 (2024-02-20)
 --------------------------
