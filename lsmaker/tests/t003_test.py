@@ -7,6 +7,7 @@ import pandas as pd
 import pyproj
 from shapely.geometry import LineString
 import pytest
+import yaml
 import lsmaker
 
 
@@ -153,3 +154,15 @@ def test_multiple_nearfields_dict(test_data_path, routed_area_entry, multiple_ne
     # should not have been assigned in the dictionary case
     if not multiple_nearfields_list:
         assert not any(ls.df['tol'].unique() == 1000)
+
+
+def test_load_configuration_rejects_python_tags(tmp_path):
+    """YAML configuration files must not be able to execute code (CWE-502)."""
+    marker = tmp_path / 'executed'
+    malicious = tmp_path / 'malicious.yml'
+    malicious.write_text(
+        f"payload: !!python/object/apply:os.mkdir [{marker.as_posix()!r}]\n"
+    )
+    with pytest.raises(yaml.constructor.ConstructorError):
+        lsmaker.LinesinkData.load_configuration(malicious)
+    assert not marker.exists()
