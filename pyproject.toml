@@ -1,0 +1,75 @@
+[build-system]
+requires = [
+    "setuptools >= 61",
+    'tomli; python_version < "3.11"'
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linesink-maker"
+dynamic = ["version"]
+authors = [
+    { name = "Andrew Leaf", email = "aleaf@usgs.gov" },
+]
+description = "Rapid creation of linesink elements for stream network simulation in GFLOW."
+readme = "README.md"
+keywords = ["GFLOW", "groundwater", "hydrogeology", "linesink"]
+license = {file = "LICENSE.md"}
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Hydrology",
+]
+requires-python = ">=3.10"
+dependencies = [
+    "fiona",
+    "geopandas",
+    "gis-utils",
+    "numpy",
+    "pandas",
+    "pyproj",
+    "pyyaml",
+    "rasterio",
+    "requests",
+    "shapely",
+]
+
+[project.optional-dependencies]
+optional = [
+    "matplotlib",
+]
+test = [
+    "codecov",
+    "coverage",
+    "pytest",
+    "pytest-timeout",
+]
+docs = [
+    "matplotlib",
+    "ipython[kernel]",
+    "sphinx",
+    "numpydoc",
+    "nbsphinx",
+    "sphinx-copybutton",
+    "sphinx-rtd-theme",
+]
+
+[project.urls]
+documentation = "https://doi-usgs.github.io/linesink-maker/latest/"
+repository = "https://github.com/doi-usgs/linesink-maker"
+
+[tool.setuptools.packages.find]
+include = ["lsmaker", "lsmaker.*"]
+
+[tool.setuptools.package-data]
+lsmaker = ["default_settings.yml"]
+
+[tool.versioneer]
+VCS = "git"
+style = "pep440-post"
+versionfile_source = "lsmaker/_version.py"
+versionfile_build = "lsmaker/_version.py"
+tag_prefix = "v"
+parentdir_prefix = "linesink-maker-"
