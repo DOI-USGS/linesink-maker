@@ -6,14 +6,18 @@ on:
     branches: [ master, develop ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   docs:
     name: Publish Docs
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: write  # push to gh-pages
     steps:
     - name: Checkout source
-      uses: actions/checkout@v2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
 
@@ -21,7 +25,7 @@ jobs:
       run: git fetch --prune --unshallow --tags
 
     - name: Setup Micromamba
-      uses: mamba-org/setup-micromamba@v1
+      uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39 # v3.2.1
       with:
         environment-file: ci/test_environment.yaml
         cache-environment: true
@@ -51,11 +55,11 @@ jobs:
         make -C docs html
 
     - name: Deploy 🚀
-      uses: JamesIves/github-pages-deploy-action@3.7.1
+      uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
       if: ${{ github.event_name == 'push' }}
       with:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        BRANCH: gh-pages
-        FOLDER: docs/build/html
-        CLEAN: false
-        TARGET_FOLDER: latest
+        token: ${{ secrets.GITHUB_TOKEN }}
+        branch: gh-pages
+        folder: docs/build/html
+        clean: false
+        target-folder: latest
