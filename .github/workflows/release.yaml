@@ -6,6 +6,15 @@ on:
   release:
     types:
       - published
+  # re-run the publish job for an existing release tag
+  # (e.g. after fixing a problem with this workflow),
+  # using this workflow file from the branch it is run on
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to build and publish to PyPI (e.g. v0.2.1)'
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
@@ -16,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write  # push version tag and create draft release
+    outputs:
+      new_tag: ${{ steps.tag_version.outputs.new_tag }}
     steps:
       - name: Checkout master branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,7 +37,11 @@ jobs:
         uses: mathieudutour/github-tag-action@af99e60ce8132224b8e6ebab5023449fe256ed46 # v7.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          # only tag a new version if there are fix:, feat: or breaking-change
+          # commits since the last tag (not for ci:, docs:, chore: etc.)
+          default_bump: false
       - name: Create draft release
+        if: ${{ steps.tag_version.outputs.new_tag }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NEW_TAG: ${{ steps.tag_version.outputs.new_tag }}
@@ -39,6 +54,8 @@ jobs:
           $CHANGELOG"
   docs:
     needs: release
+    # only publish versioned docs if a new version was tagged
+    if: ${{ needs.release.outputs.new_tag }}
     name: Publish Docs
     runs-on: ubuntu-latest
     permissions:
@@ -96,7 +113,8 @@ jobs:
     name: Publish package
     # runs only after release is published (manually promoted from draft)
     # (allows editing of release notes, etc.)
-    if: ${{ github.event_name == 'release' }}
+    # or when run manually (workflow_dispatch) for an existing tag
+    if: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -105,10 +123,12 @@ jobs:
       name: release
       url: https://pypi.org/p/linesink-maker
     steps:
-      - name: Checkout master branch
+      - name: Checkout release tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: master
+          # build from the release tag (not the tip of master),
+          # so that the package version matches the tag
+          ref: refs/tags/${{ github.event.release.tag_name || inputs.tag }}
           fetch-depth: 0  # versioneer needs tags and history
           fetch-tags: true
       - name: Setup Python
@@ -123,10 +143,17 @@ jobs:
         run: python -m build
       - name: Check package
         run: twine check --strict dist/*
+      - name: Check that package version matches the release tag
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          version="${TAG#v}"
+          ls dist
+          ls dist/*-"$version".tar.gz dist/*-"$version"-*.whl
       - name: Upload package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist
       - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
